@@ -11,5 +11,17 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
 
+  backend:
+    build:
+      context: ./backend
+      target: dev
+    ports:
+      - "127.0.0.1:${BACKEND_PORT}:3000"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    depends_on:
+      - database
+
 volumes:
   db-data:
