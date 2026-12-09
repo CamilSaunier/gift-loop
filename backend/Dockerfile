@@ -10,7 +10,7 @@ RUN corepack enable
 FROM base AS dev
 
 # Copie les fichiers de dépendances
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 # Installe toutes les dépendances
 RUN pnpm install --frozen-lockfile
