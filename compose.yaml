@@ -10,18 +10,25 @@ services:
       - "127.0.0.1:${POSTGRES_PORT}:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
-
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
   backend:
     build:
       context: ./backend
       target: dev
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB}
     ports:
       - "127.0.0.1:${BACKEND_PORT}:3000"
     volumes:
       - ./backend:/app
       - /app/node_modules
     depends_on:
-      - database
+      database:
+        condition: service_healthy
 
 volumes:
   db-data:
