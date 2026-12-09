@@ -251,7 +251,7 @@ La sécurité et la confidentialité des données sont particulièrement importa
 
 ---
 
-# 7. Démarche pédagogique — TRÈS IMPORTANT
+## 7. Démarche pédagogique — TRÈS IMPORTANT
 
 Ce projet est aussi un support d'apprentissage.
 
@@ -378,7 +378,7 @@ Les commits ne sont jamais "co authored with claude".
 
 ---
 
-# 8. Utilisation de Claude Code
+## 8. Utilisation de Claude Code
 
 Claude Code doit m'accompagner dans la conception et le développement du projet.
 
@@ -410,7 +410,7 @@ Si une décision architecturale importante doit être prise, présenter les alte
 
 ---
 
-# 9. Docker et DevOps : apprentissage progressif
+## 9. Docker et DevOps : apprentissage progressif
 
 L'objectif est de mettre Gift Loop en production sur un VPS Linux et d'apprendre à gérer une véritable infrastructure.
 
@@ -447,7 +447,7 @@ Ne pas introduire Kubernetes ou une architecture distribuée pour ce projet.
 
 ---
 
-# 10. Priorités de développement
+## 10. Priorités de développement
 
 Le développement doit suivre une progression logique.
 
@@ -472,7 +472,7 @@ Ne pas commencer une fonctionnalité si ses prérequis ne sont pas suffisamment 
 
 ---
 
-# 11. Règle fondamentale
+## 11. Règle fondamentale
 
 **La priorité n'est pas de produire du code rapidement, mais de construire une application de qualité tout en développant mes compétences.**
 
