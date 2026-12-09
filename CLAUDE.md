@@ -249,6 +249,15 @@ Principes à respecter :
 
 La sécurité et la confidentialité des données sont particulièrement importantes pour la fonctionnalité de tirage au sort.
 
+### Accès aux données : pas de couche Repository par défaut
+
+Chaque module suit la structure NestJS `xxx.module.ts`, `xxx.controller.ts`, `xxx.service.ts`. L'accès à la base passe par le `PrismaService` global (`src/prisma/`).
+
+- **Par défaut**, les services utilisent `PrismaService` directement. Pas de repository qui ne ferait que relayer les appels Prisma.
+- **Un repository** (`xxx.repository.ts`) est créé uniquement quand une requête est complexe ou réutilisée à plusieurs endroits.
+- **La logique métier pure** (en particulier l'algorithme du tirage au sort) est écrite dans des **fonctions pures**, sans dépendance à Prisma ni à NestJS. Elle est testée directement avec des données, sans mock.
+- Les contrôleurs restent minces : ils reçoivent la requête et délèguent au service.
+
 ---
 
 ## 7. Démarche pédagogique — TRÈS IMPORTANT
