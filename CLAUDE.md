@@ -58,6 +58,7 @@ Le projet doit être développé progressivement. Il ne faut pas chercher à tou
 - TypeScript
 - NestJS
 - API REST
+- pnpm (gestionnaire de paquets)
 
 ### Base de données
 
@@ -413,11 +414,18 @@ Si une décision architecturale importante doit être prise, présenter les alte
 
 L'objectif est de mettre Gift Loop en production sur un VPS Linux et d'apprendre à gérer une véritable infrastructure.
 
-Cependant, le développement fonctionnel doit commencer avant la mise en place de cette infrastructure.
+Docker est utilisé dès le développement local, puis pour la production.
 
-Ne pas introduire Docker immédiatement sans nécessité.
+- **Développement** : `compose.yaml` lance PostgreSQL, le backend et le frontend. Le code source est monté dans les conteneurs pour le rechargement automatique.
+- **Production** : le VPS héberge plusieurs projets.
+  - Une stack d'infrastructure partagée (reverse proxy + un conteneur PostgreSQL) est commune à tous les projets.
+  - Chaque projet dispose de sa propre base et de son propre utilisateur PostgreSQL, avec des droits limités à sa base.
+  - `compose.prod.yaml` de Gift Loop ne contient que le backend et le frontend, reliés à l'infra par un réseau Docker externe.
+- Chaque application possède un seul `Dockerfile` multi-stage (étapes `dev`, `build`, `prod`).
 
-Lorsque le projet sera suffisamment avancé, nous travaillerons progressivement sur :
+Je débute avec Docker : introduire un seul concept à la fois, avec des commandes que j'exécute moi-même.
+
+Nous travaillerons progressivement sur :
 
 1. Comprendre les images et les conteneurs Docker.
 2. Créer un Dockerfile pour NestJS.
