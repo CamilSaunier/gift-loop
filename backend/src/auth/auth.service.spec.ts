@@ -1,5 +1,6 @@
 import { ConflictException } from '@nestjs/common';
 import type { Mock } from 'vitest';
+import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
 import { AuthService } from './auth.service.js';
 import { UsersService } from '../users/users.service.js';
@@ -8,6 +9,7 @@ describe('AuthService', () => {
   // Déclarées ici pour être visibles dans tous les tests,
   // mais recréées avant chaque test par beforeEach.
   let usersServiceMock: { findByEmail: Mock; create: Mock };
+  let jwtServiceMock: { signAsync: Mock };
   let service: AuthService;
 
   const dto = {
@@ -29,7 +31,12 @@ describe('AuthService', () => {
       })),
     };
 
-    service = new AuthService(usersServiceMock as unknown as UsersService);
+    jwtServiceMock = { signAsync: vi.fn().mockResolvedValue('fake-token') };
+
+    service = new AuthService(
+      usersServiceMock as unknown as UsersService,
+      jwtServiceMock as unknown as JwtService,
+    );
   });
 
   it('should throw ConflictException when email already exists', async () => {
