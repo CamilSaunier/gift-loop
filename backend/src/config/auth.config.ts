@@ -15,13 +15,13 @@ export const authConfig = {
     secret: jwtSecret,
     ttlSeconds: FIFTEEN_MINUTES_IN_SECONDS,
     cookieName: 'access_token',
-    cookiePath: '/', // envoyé avec toutes les requêtes
+    cookiePath: '/api', // envoyé avec toutes les requêtes vers l'API
   },
   // Jeton de rafraîchissement : longue durée, stocké (haché) en base
   refreshToken: {
     ttlSeconds: THIRTY_DAYS_IN_SECONDS,
     cookieName: 'refresh_token',
-    cookiePath: '/auth', // envoyé uniquement aux routes /auth/*
+    cookiePath: '/api/auth', // envoyé uniquement aux routes /api/auth/*
   },
   // En production (HTTPS), les cookies ne partent que sur une connexion chiffrée.
   // En local on est en HTTP, donc on le désactive.
