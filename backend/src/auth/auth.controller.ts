@@ -12,7 +12,11 @@ import type { Request, Response } from 'express';
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
-import { readRefreshToken, setAuthCookies } from './tokens/auth-cookies.js';
+import {
+  clearAuthCookies,
+  readRefreshToken,
+  setAuthCookies,
+} from './tokens/auth-cookies.js';
 import { Public } from './decorators/public.decorator.js';
 import {
   CurrentUser,
@@ -56,6 +60,15 @@ export class AuthController {
   ) {
     const tokens = await this.authService.refresh(readRefreshToken(req));
     setAuthCookies(res, tokens);
+  }
+
+  // Public : on doit pouvoir se déconnecter même avec un access token expiré
+  @Public()
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    await this.authService.logout(readRefreshToken(req));
+    clearAuthCookies(res);
   }
 
   // Protégée par le guard global : pas de @Public()

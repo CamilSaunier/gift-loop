@@ -114,6 +114,22 @@ export class AuthService {
     return this.issueTokens(storedToken.userId);
   }
 
+  async logout(refreshToken: string | undefined) {
+    // Déjà déconnecté : rien à faire, et ce n'est pas une erreur
+    if (!refreshToken) {
+      return;
+    }
+
+    // On SUPPRIME le jeton (au lieu de le révoquer) : révoqué, sa réutilisation
+    // déclencherait la détection de vol et couperait les sessions de
+    // l'utilisateur sur ses autres appareils. Supprimé, il devient simplement
+    // "inconnu" → 401, sans effet de bord.
+    // deleteMany plutôt que delete : pas d'erreur si le jeton est introuvable.
+    await this.prisma.refreshToken.deleteMany({
+      where: { tokenHash: hashRefreshToken(refreshToken) },
+    });
+  }
+
   private async revokeAllUserTokens(userId: string) {
     await this.prisma.refreshToken.updateMany({
       where: { userId, revokedAt: null },

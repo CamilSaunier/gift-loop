@@ -29,6 +29,22 @@ export function setAuthCookies(
   });
 }
 
+// Le navigateur n'efface un cookie que si nom ET options (path surtout)
+// correspondent à ceux utilisés pour le créer : d'où les mêmes options.
+export function clearAuthCookies(res: Response): void {
+  const { accessToken, refreshToken } = authConfig;
+
+  res.clearCookie(accessToken.cookieName, {
+    ...baseCookieOptions,
+    path: accessToken.cookiePath,
+  });
+
+  res.clearCookie(refreshToken.cookieName, {
+    ...baseCookieOptions,
+    path: refreshToken.cookiePath,
+  });
+}
+
 // Lecture des jetons envoyés par le navigateur
 // (rangés dans req.cookies par cookie-parser).
 export function readAccessToken(req: Request): string | undefined {
