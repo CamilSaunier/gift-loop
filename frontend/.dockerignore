@@ -1,0 +1,21 @@
+# Dependencies (installées dans l'image)
+node_modules/
+
+# Build output (régénéré dans l'image)
+dist/
+*.tsbuildinfo
+
+# Secrets
+.env
+.env.*
+
+# Logs (à tous les niveaux)
+**/*.log
+
+# Inutile dans l'image
+.DS_Store
+.vscode/
+.idea/
+.claude/
+Dockerfile
+.dockerignore
