@@ -21,6 +21,7 @@ services:
       target: dev
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
     ports:
       - "127.0.0.1:${BACKEND_PORT}:3000"
     volumes:
