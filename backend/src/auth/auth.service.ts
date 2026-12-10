@@ -68,6 +68,17 @@ export class AuthService {
     return { tokens, user: this.toPublicUser(user) };
   }
 
+  async getMe(userId: string) {
+    const user = await this.usersService.findById(userId);
+
+    // Jeton valide mais compte supprimé entre-temps
+    if (!user) {
+      throw new UnauthorizedException('User no longer exists');
+    }
+
+    return this.toPublicUser(user);
+  }
+
   async refresh(refreshToken: string | undefined) {
     // 1. Pas de cookie → pas de session
     if (!refreshToken) {

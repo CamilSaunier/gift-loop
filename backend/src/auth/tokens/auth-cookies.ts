@@ -29,8 +29,18 @@ export function setAuthCookies(
   });
 }
 
-// Lit le refresh token envoyé par le navigateur (rangé dans req.cookies par cookie-parser).
+// Lecture des jetons envoyés par le navigateur
+// (rangés dans req.cookies par cookie-parser).
+export function readAccessToken(req: Request): string | undefined {
+  return readCookie(req, authConfig.accessToken.cookieName);
+}
+
 export function readRefreshToken(req: Request): string | undefined {
-  const token: unknown = req.cookies?.[authConfig.refreshToken.cookieName];
-  return typeof token === 'string' ? token : undefined;
+  return readCookie(req, authConfig.refreshToken.cookieName);
+}
+
+// Ce qui vient du navigateur n'est pas fiable : on vérifie que c'est bien un texte.
+function readCookie(req: Request, name: string): string | undefined {
+  const value: unknown = req.cookies?.[name];
+  return typeof value === 'string' ? value : undefined;
 }

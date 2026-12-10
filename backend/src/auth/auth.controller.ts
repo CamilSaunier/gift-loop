@@ -1,5 +1,6 @@
 import {
   Controller,
+  Get,
   Post,
   Body,
   HttpCode,
@@ -12,17 +13,24 @@ import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { readRefreshToken, setAuthCookies } from './tokens/auth-cookies.js';
+import { Public } from './decorators/public.decorator.js';
+import {
+  CurrentUser,
+  type AuthenticatedUser,
+} from './decorators/current-user.decorator.js';
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @Public()
   @Post('register')
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
   }
 
   // POST renvoie 201 (Created) par défaut ; un login ne crée rien → 200
+  @Public()
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(
@@ -36,8 +44,10 @@ export class AuthController {
     return user;
   }
 
-  // Échange un refresh token valide contre un nouveau couple de jetons.
+  // Public : l'access token est justement expiré quand on appelle refresh.
+  // C'est le refresh token (vérifié par le service) qui sert de preuve.
   // Rien à renvoyer dans le body : tout passe par les cookies → 204 No Content
+  @Public()
   @Post('refresh')
   @HttpCode(HttpStatus.NO_CONTENT)
   async refresh(
@@ -46,5 +56,11 @@ export class AuthController {
   ) {
     const tokens = await this.authService.refresh(readRefreshToken(req));
     setAuthCookies(res, tokens);
+  }
+
+  // Protégée par le guard global : pas de @Public()
+  @Get('me')
+  getMe(@CurrentUser() user: AuthenticatedUser) {
+    return this.authService.getMe(user.id);
   }
 }
