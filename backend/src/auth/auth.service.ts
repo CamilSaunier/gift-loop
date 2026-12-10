@@ -68,6 +68,48 @@ export class AuthService {
     return { tokens, user: this.toPublicUser(user) };
   }
 
+  async refresh(refreshToken: string | undefined) {
+    // 1. Pas de cookie → pas de session
+    if (!refreshToken) {
+      throw new UnauthorizedException('Missing refresh token');
+    }
+
+    // 2. Retrouver le jeton en base grâce à son empreinte
+    const storedToken = await this.prisma.refreshToken.findUnique({
+      where: { tokenHash: hashRefreshToken(refreshToken) },
+    });
+
+    if (!storedToken || storedToken.expiresAt < new Date()) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    // 3. Révoquer le jeton présenté (rotation : il ne servira qu'une fois).
+    // updateMany avec "revokedAt: null" dans le filtre = vérifier ET révoquer
+    // en une seule requête. Si deux requêtes arrivent en même temps avec
+    // le même jeton, une seule peut le révoquer (count = 1), l'autre obtient 0.
+    const { count } = await this.prisma.refreshToken.updateMany({
+      where: { id: storedToken.id, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+
+    // 4. Jeton déjà révoqué = déjà utilisé une fois → probablement volé.
+    // On coupe toutes les sessions de l'utilisateur par précaution.
+    if (count === 0) {
+      await this.revokeAllUserTokens(storedToken.userId);
+      throw new UnauthorizedException('Refresh token reuse detected');
+    }
+
+    // 5. Nouveau couple de jetons
+    return this.issueTokens(storedToken.userId);
+  }
+
+  private async revokeAllUserTokens(userId: string) {
+    await this.prisma.refreshToken.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
+
   // Fabrique un couple de jetons pour un utilisateur.
   // Réutilisée par le login et, à l'étape suivante, par le refresh.
   private async issueTokens(userId: string) {

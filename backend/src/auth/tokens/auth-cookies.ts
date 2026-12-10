@@ -1,4 +1,4 @@
-import type { CookieOptions, Response } from 'express';
+import type { CookieOptions, Request, Response } from 'express';
 import { authConfig } from '../../config/auth.config.js';
 
 // Tout ce qui concerne le transport des jetons dans des cookies HTTP.
@@ -27,4 +27,10 @@ export function setAuthCookies(
     path: refreshToken.cookiePath,
     maxAge: refreshToken.ttlSeconds * 1000,
   });
+}
+
+// Lit le refresh token envoyé par le navigateur (rangé dans req.cookies par cookie-parser).
+export function readRefreshToken(req: Request): string | undefined {
+  const token: unknown = req.cookies?.[authConfig.refreshToken.cookieName];
+  return typeof token === 'string' ? token : undefined;
 }
