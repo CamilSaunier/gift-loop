@@ -7,6 +7,12 @@ import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
 
 import { UsersService } from '../users/users.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { authConfig } from '../config/auth.config.js';
+import {
+  generateRefreshToken,
+  hashRefreshToken,
+} from './tokens/refresh-token.js';
 import { User } from '../generated/prisma/client.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -16,6 +22,7 @@ export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
+    private readonly prisma: PrismaService,
   ) {}
 
   async register(dto: RegisterDto) {
@@ -55,10 +62,31 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    // 3. Fabriquer le jeton : "sub" (subject) = à qui appartient le jeton
-    const accessToken = await this.jwtService.signAsync({ sub: user.id });
+    // 3. Délivrer les deux jetons
+    const tokens = await this.issueTokens(user.id);
 
-    return { accessToken, user: this.toPublicUser(user) };
+    return { tokens, user: this.toPublicUser(user) };
+  }
+
+  // Fabrique un couple de jetons pour un utilisateur.
+  // Réutilisée par le login et, à l'étape suivante, par le refresh.
+  private async issueTokens(userId: string) {
+    // Jeton d'accès : JWT signé, "sub" (subject) = à qui appartient le jeton
+    const accessToken = await this.jwtService.signAsync({ sub: userId });
+
+    // Jeton de rafraîchissement : aléatoire, seule son empreinte va en base
+    const refreshToken = generateRefreshToken();
+    await this.prisma.refreshToken.create({
+      data: {
+        tokenHash: hashRefreshToken(refreshToken),
+        userId,
+        expiresAt: new Date(
+          Date.now() + authConfig.refreshToken.ttlSeconds * 1000,
+        ),
+      },
+    });
+
+    return { accessToken, refreshToken };
   }
 
   // Ne jamais renvoyer le hash du mot de passe au client

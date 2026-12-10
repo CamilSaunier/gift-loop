@@ -4,12 +4,14 @@ import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
 import { AuthService } from './auth.service.js';
 import { UsersService } from '../users/users.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 describe('AuthService', () => {
   // Déclarées ici pour être visibles dans tous les tests,
   // mais recréées avant chaque test par beforeEach.
   let usersServiceMock: { findByEmail: Mock; create: Mock };
   let jwtServiceMock: { signAsync: Mock };
+  let prismaMock: { refreshToken: { create: Mock } };
   let service: AuthService;
 
   const dto = {
@@ -33,9 +35,12 @@ describe('AuthService', () => {
 
     jwtServiceMock = { signAsync: vi.fn().mockResolvedValue('fake-token') };
 
+    prismaMock = { refreshToken: { create: vi.fn().mockResolvedValue({}) } };
+
     service = new AuthService(
       usersServiceMock as unknown as UsersService,
       jwtServiceMock as unknown as JwtService,
+      prismaMock as unknown as PrismaService,
     );
   });
 
