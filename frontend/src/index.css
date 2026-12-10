@@ -1,0 +1,13 @@
+/* Styles globaux : reset minimal + variables CSS (couleurs, typo, espacements).
+   Les styles propres à un composant iront dans son fichier .module.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+}
