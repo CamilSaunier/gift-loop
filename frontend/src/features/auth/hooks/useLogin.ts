@@ -1,9 +1,8 @@
-import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { ApiError } from "../../../lib/api-client";
 import { login } from "../auth.api";
-import { useAuthStore } from "../auth.store";
-import type { LoginData } from "../auth.types";
+import { currentUserKey } from "./useCurrentUser";
 
 function toErrorMessage(error: unknown): string {
   if (error instanceof ApiError && error.status === 401) {
@@ -13,23 +12,18 @@ function toErrorMessage(error: unknown): string {
 }
 
 export function useLogin() {
-  const setUser = useAuthStore((state) => state.setUser);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
-  async function submit(data: LoginData) {
-    setIsLoading(true);
-    setError(null);
+  const mutation = useMutation({
+    mutationFn: login,
+    onSuccess: (user) => {
+      queryClient.setQueryData(currentUserKey, user);
+    },
+  });
 
-    try {
-      const user = await login(data);
-      setUser(user);
-    } catch (err) {
-      setError(toErrorMessage(err));
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
-  return { submit, isLoading, error };
+  return {
+    submit: mutation.mutate,
+    isPending: mutation.isPending,
+    errorMessage: mutation.error ? toErrorMessage(mutation.error) : null,
+  };
 }

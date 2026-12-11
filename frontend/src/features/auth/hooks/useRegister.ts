@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { ApiError } from "../../../lib/api-client";
 import { login, register } from "../auth.api";
-import { useAuthStore } from "../auth.store";
 import type { RegisterData } from "../auth.types";
+import { currentUserKey } from "./useCurrentUser";
 
 function toErrorMessage(error: unknown): string {
   if (error instanceof ApiError && error.status === 409) {
@@ -16,25 +16,24 @@ function toErrorMessage(error: unknown): string {
 }
 
 /** Registration does not open a session on the backend, so the user is logged in right after. */
+async function registerAndLogin(data: RegisterData) {
+  await register(data);
+  return login({ email: data.email, password: data.password });
+}
+
 export function useRegister() {
-  const setUser = useAuthStore((state) => state.setUser);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
-  async function submit(data: RegisterData) {
-    setIsLoading(true);
-    setError(null);
+  const mutation = useMutation({
+    mutationFn: registerAndLogin,
+    onSuccess: (user) => {
+      queryClient.setQueryData(currentUserKey, user);
+    },
+  });
 
-    try {
-      await register(data);
-      const user = await login({ email: data.email, password: data.password });
-      setUser(user);
-    } catch (err) {
-      setError(toErrorMessage(err));
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
-  return { submit, isLoading, error };
+  return {
+    submit: mutation.mutate,
+    isPending: mutation.isPending,
+    errorMessage: mutation.error ? toErrorMessage(mutation.error) : null,
+  };
 }

@@ -1,25 +1,21 @@
-import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { logout } from "../auth.api";
-import { useAuthStore } from "../auth.store";
+import { currentUserKey } from "./useCurrentUser";
 
-/** The local session is cleared even if the API call fails: the user asked to leave. */
 export function useLogout() {
-  const clearUser = useAuthStore((state) => state.clearUser);
-  const [isLoading, setIsLoading] = useState(false);
+  const queryClient = useQueryClient();
 
-  async function submit() {
-    setIsLoading(true);
+  const mutation = useMutation({
+    mutationFn: logout,
+    // onSettled runs on success AND failure: the user asked to leave, so the local session is cleared anyway
+    onSettled: () => {
+      queryClient.setQueryData(currentUserKey, null);
+    },
+  });
 
-    try {
-      await logout();
-    } catch {
-      // Nothing to show: the local session is cleared anyway
-    } finally {
-      clearUser();
-      setIsLoading(false);
-    }
-  }
-
-  return { submit, isLoading };
+  return {
+    submit: () => mutation.mutate(),
+    isPending: mutation.isPending,
+  };
 }
