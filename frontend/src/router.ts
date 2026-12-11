@@ -1,34 +1,77 @@
-import { createRootRoute, createRoute, createRouter, Outlet } from "@tanstack/react-router";
+import type { QueryClient } from "@tanstack/react-query";
+import {
+  createRootRouteWithContext,
+  createRoute,
+  createRouter,
+  Outlet,
+  redirect,
+} from "@tanstack/react-router";
 
+import { currentUserQueryOptions } from "./features/auth/hooks/useCurrentUser";
 import { LoginPage } from "./features/auth/pages/LoginPage";
 import { RegisterPage } from "./features/auth/pages/RegisterPage";
+import { queryClient } from "./lib/query-client";
 import { HomePage } from "./pages/HomePage";
 
-const rootRoute = createRootRoute({
+interface RouterContext {
+  queryClient: QueryClient;
+}
+
+const rootRoute = createRootRouteWithContext<RouterContext>()({
   component: Outlet,
 });
 
-const homeRoute = createRoute({
+/** Pages for logged-out users only. */
+const guestLayout = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/",
-  component: HomePage,
+  id: "guest",
+  beforeLoad: async ({ context }) => {
+    const user = await context.queryClient.query(currentUserQueryOptions);
+    if (user) {
+      throw redirect({ to: "/" });
+    }
+  },
+});
+
+/** Pages for logged-in users only. */
+const authLayout = createRoute({
+  getParentRoute: () => rootRoute,
+  id: "auth",
+  beforeLoad: async ({ context }) => {
+    const user = await context.queryClient.query(currentUserQueryOptions);
+    if (!user) {
+      throw redirect({ to: "/login" });
+    }
+  },
 });
 
 const loginRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => guestLayout,
   path: "/login",
   component: LoginPage,
 });
 
 const registerRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => guestLayout,
   path: "/register",
   component: RegisterPage,
 });
 
-const routeTree = rootRoute.addChildren([homeRoute, loginRoute, registerRoute]);
+const homeRoute = createRoute({
+  getParentRoute: () => authLayout,
+  path: "/",
+  component: HomePage,
+});
 
-export const router = createRouter({ routeTree });
+const routeTree = rootRoute.addChildren([
+  guestLayout.addChildren([loginRoute, registerRoute]),
+  authLayout.addChildren([homeRoute]),
+]);
+
+export const router = createRouter({
+  routeTree,
+  context: { queryClient },
+});
 
 declare module "@tanstack/react-router" {
   interface Register {

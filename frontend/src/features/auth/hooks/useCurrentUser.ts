@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 
 import { ApiError } from "../../../lib/api-client";
 import { getMe } from "../auth.api";
@@ -19,14 +19,17 @@ async function fetchCurrentUser(): Promise<User | null> {
 }
 
 /**
- * `data` is `undefined` while checking, `null` when logged out, the `User` otherwise.
- * The session only changes through our own mutations, which update this cache entry.
+ * Shared by the hook and the router guards, so both read the same cache entry.
+ * The session only changes through our own mutations, which update this entry: it never goes stale.
  */
+export const currentUserQueryOptions = queryOptions({
+  queryKey: currentUserKey,
+  queryFn: fetchCurrentUser,
+  staleTime: Infinity,
+  retry: false,
+});
+
+/** `data` is `undefined` while checking, `null` when logged out, the `User` otherwise. */
 export function useCurrentUser() {
-  return useQuery({
-    queryKey: currentUserKey,
-    queryFn: fetchCurrentUser,
-    staleTime: Infinity,
-    retry: false,
-  });
+  return useQuery(currentUserQueryOptions);
 }
