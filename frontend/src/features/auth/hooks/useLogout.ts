@@ -3,6 +3,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { logout } from "../auth.api";
 import { currentUserKey } from "./useCurrentUser";
 
+interface LogoutOptions {
+  onSettled?: () => void;
+}
+
 export function useLogout() {
   const queryClient = useQueryClient();
 
@@ -15,7 +19,7 @@ export function useLogout() {
   });
 
   return {
-    submit: () => mutation.mutate(),
+    submit: (options?: LogoutOptions) => mutation.mutate(undefined, options),
     isPending: mutation.isPending,
   };
 }

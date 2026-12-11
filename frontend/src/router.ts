@@ -10,6 +10,7 @@ import {
 import { currentUserQueryOptions } from "./features/auth/hooks/useCurrentUser";
 import { LoginPage } from "./features/auth/pages/LoginPage";
 import { RegisterPage } from "./features/auth/pages/RegisterPage";
+import { AppLayout } from "./layouts/AppLayout";
 import { queryClient } from "./lib/query-client";
 import { HomePage } from "./pages/HomePage";
 
@@ -37,6 +38,7 @@ const guestLayout = createRoute({
 const authLayout = createRoute({
   getParentRoute: () => rootRoute,
   id: "auth",
+  component: AppLayout,
   beforeLoad: async ({ context }) => {
     const user = await context.queryClient.query(currentUserQueryOptions);
     if (!user) {
