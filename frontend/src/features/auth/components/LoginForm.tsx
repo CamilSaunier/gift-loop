@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 
+import { PasswordInput } from "../../../components/PasswordInput";
 import { useLogin } from "../hooks/useLogin";
 import styles from "./AuthForm.module.css";
 
@@ -12,7 +13,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
   const [password, setPassword] = useState("");
   const login = useLogin();
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     login.submit({ email, password }, { onSuccess });
   }
@@ -38,9 +39,8 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         <label htmlFor="password" className={styles.label}>
           Mot de passe
         </label>
-        <input
+        <PasswordInput
           id="password"
-          type="password"
           autoComplete="current-password"
           required
           maxLength={128}

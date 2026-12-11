@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 
+import { PasswordInput } from "../../../components/PasswordInput";
 import type { RegisterData } from "../auth.types";
 import { useRegister } from "../hooks/useRegister";
 import styles from "./AuthForm.module.css";
@@ -17,14 +18,20 @@ const emptyForm: RegisterData = {
 
 export function RegisterForm({ onSuccess }: RegisterFormProps) {
   const [form, setForm] = useState<RegisterData>(emptyForm);
+  const [confirmPassword, setConfirmPassword] = useState("");
   const registration = useRegister();
+
+  const passwordsMismatch = confirmPassword !== "" && confirmPassword !== form.password;
 
   function updateField(field: keyof RegisterData, value: string) {
     setForm((previous) => ({ ...previous, [field]: value }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (passwordsMismatch) {
+      return;
+    }
     registration.submit(form, { onSuccess });
   }
 
@@ -81,9 +88,8 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
         <label htmlFor="password" className={styles.label}>
           Mot de passe
         </label>
-        <input
+        <PasswordInput
           id="password"
-          type="password"
           autoComplete="new-password"
           required
           minLength={12}
@@ -96,6 +102,27 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
         <p id="password-hint" className={styles.hint}>
           12 caractères minimum.
         </p>
+      </div>
+
+      <div className={styles.field}>
+        <label htmlFor="confirmPassword" className={styles.label}>
+          Confirmer le mot de passe
+        </label>
+        <PasswordInput
+          id="confirmPassword"
+          autoComplete="new-password"
+          required
+          aria-invalid={passwordsMismatch}
+          aria-describedby={passwordsMismatch ? "confirm-password-error" : undefined}
+          className={styles.input}
+          value={confirmPassword}
+          onChange={(event) => setConfirmPassword(event.target.value)}
+        />
+        {passwordsMismatch && (
+          <p id="confirm-password-error" className={styles.fieldError}>
+            Les mots de passe ne correspondent pas.
+          </p>
+        )}
       </div>
 
       {registration.errorMessage && (

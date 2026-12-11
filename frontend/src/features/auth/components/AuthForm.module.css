@@ -48,6 +48,15 @@
   color: var(--color-text-muted);
 }
 
+.fieldError {
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
 .button {
   height: 48px;
   margin-top: var(--space-2);
