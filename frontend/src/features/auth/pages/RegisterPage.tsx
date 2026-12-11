@@ -1,8 +1,11 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 
 import { AuthLayout } from "../components/AuthLayout";
+import { RegisterForm } from "../components/RegisterForm";
 
 export function RegisterPage() {
+  const navigate = useNavigate();
+
   return (
     <AuthLayout
       title="Créer un compte"
@@ -13,7 +16,7 @@ export function RegisterPage() {
         </>
       }
     >
-      {null}
+      <RegisterForm onSuccess={() => navigate({ to: "/" })} />
     </AuthLayout>
   );
 }

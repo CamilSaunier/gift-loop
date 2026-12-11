@@ -10,6 +10,12 @@
   gap: var(--space-2);
 }
 
+.row {
+  display: grid;
+  /* grid-template-columns: 1fr 1fr; */
+  gap: var(--space-3);
+}
+
 .label {
   font-size: var(--font-size-sm);
   font-weight: 600;
@@ -35,6 +41,11 @@
   outline: none;
   border-color: var(--color-accent);
   box-shadow: 0 0 0 4px var(--color-accent-ring);
+}
+
+.hint {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
 }
 
 .button {
