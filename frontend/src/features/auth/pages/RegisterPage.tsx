@@ -1,12 +1,19 @@
 import { Link } from "@tanstack/react-router";
 
+import { AuthLayout } from "../components/AuthLayout";
+
 export function RegisterPage() {
   return (
-    <main>
-      <h1>Créer un compte</h1>
-      <p>
-        Déjà un compte ? <Link to="/login">Se connecter</Link>
-      </p>
-    </main>
+    <AuthLayout
+      title="Créer un compte"
+      subtitle="Quelques secondes suffisent pour lancer votre premier échange."
+      footer={
+        <>
+          Déjà un compte ? <Link to="/login">Se connecter</Link>
+        </>
+      }
+    >
+      {null}
+    </AuthLayout>
   );
 }

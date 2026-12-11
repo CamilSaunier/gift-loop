@@ -1,0 +1,155 @@
+.layout {
+  min-height: 100vh;
+  display: grid;
+}
+
+/* ---- Brand panel (desktop only) ---- */
+
+.brand {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .brand {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: var(--space-12);
+    color: var(--color-on-primary);
+    background: linear-gradient(145deg, var(--color-accent) 0%, var(--color-primary) 100%);
+  }
+
+  /* Decorative blurred shapes */
+  .brand::before,
+  .brand::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background-color: var(--color-accent-soft);
+    filter: blur(60px);
+    opacity: 0.45;
+  }
+
+  .brand::before {
+    width: 320px;
+    height: 320px;
+    top: -80px;
+    right: -60px;
+  }
+
+  .brand::after {
+    width: 260px;
+    height: 260px;
+    bottom: -60px;
+    left: -40px;
+  }
+}
+
+.brandLogo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.brandContent {
+  position: relative;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.brandTitle {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.brandText {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.brandTags {
+  position: relative;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+/* ---- Form side ---- */
+
+.main {
+  display: grid;
+  place-items: center;
+  padding: var(--space-8) var(--space-4);
+}
+
+.panel {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  animation: fade-up 400ms ease-out;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mobileLogo {
+  margin-bottom: var(--space-2);
+}
+
+@media (min-width: 900px) {
+  .mobileLogo {
+    display: none;
+  }
+}
+
+.title {
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  color: var(--color-text-muted);
+}
+
+.footer {
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}
