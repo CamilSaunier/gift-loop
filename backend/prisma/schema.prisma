@@ -9,14 +9,15 @@ datasource db {
 }
 
 model User {
-  id            String         @id @default(uuid(7)) @db.Uuid
-  email         String         @unique
-  passwordHash  String         @map("password_hash")
-  firstName     String         @map("first_name")
-  lastName      String         @map("last_name")
-  createdAt     DateTime       @default(now()) @map("created_at")
-  updatedAt     DateTime       @updatedAt @map("updated_at")
-  refreshTokens RefreshToken[]
+  id              String         @id @default(uuid(7)) @db.Uuid
+  email           String         @unique
+  passwordHash    String         @map("password_hash")
+  firstName       String         @map("first_name")
+  lastName        String         @map("last_name")
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+  refreshTokens   RefreshToken[]
+  organizedEvents Event[]
 
   @@map("users")
 }
@@ -32,4 +33,19 @@ model RefreshToken {
 
   @@index([userId])
   @@map("refresh_tokens")
+}
+
+model Event {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  name        String
+  description String?
+  eventDate   DateTime? @map("event_date") @db.Date
+  budgetCents Int?      @map("budget_cents")
+  organizerId String    @map("organizer_id") @db.Uuid
+  organizer   User      @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@index([organizerId])
+  @@map("events")
 }
