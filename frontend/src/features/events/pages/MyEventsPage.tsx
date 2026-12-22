@@ -1,3 +1,4 @@
+import emptyEventsUrl from "../../../assets/img/empty-events.svg";
 import { useCurrentUser } from "../../auth/hooks/useCurrentUser";
 import { EventCard } from "../components/EventCard";
 import { useMyEvents } from "../hooks/useMyEvents";
@@ -24,7 +25,7 @@ export function MyEventsPage() {
 
       {events && events.length === 0 && (
         <section className={styles.emptyState}>
-          <img src="/favicon.svg" alt="" width={64} height={64} />
+          <img src={emptyEventsUrl} alt="" width={120} height={120} />
           <h2 className={styles.emptyTitle}>Aucun échange pour le moment</h2>
           <p className={styles.emptyText}>Les événements que vous créerez apparaîtront ici.</p>
         </section>
