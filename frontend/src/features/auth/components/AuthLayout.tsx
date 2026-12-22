@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import authHeroUrl from "../../../assets/img/auth-hero.svg";
 import styles from "./AuthLayout.module.css";
 
 interface AuthLayoutProps {
@@ -19,6 +20,7 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
         </div>
 
         <div className={styles.brandContent}>
+          <img className={styles.brandIllustration} src={authHeroUrl} alt="" width={288} height={360} />
           <p className={styles.brandTitle}>Offrir, c'est encore mieux à plusieurs.</p>
           <p className={styles.brandText}>
             Organisez vos échanges de cadeaux entre amis, en famille ou entre collègues. Tirage
