@@ -18,3 +18,10 @@ export function formatEventDate(isoDate: string): string {
 export function formatBudget(cents: number): string {
   return euroFormatter.format(cents / 100);
 }
+
+/**
+ * "29.99" → 2999. Rounded because 29.99 * 100 = 2998.9999999999995 in JavaScript.
+ */
+export function eurosToCents(euros: string): number {
+  return Math.round(Number(euros) * 100);
+}

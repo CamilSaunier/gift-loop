@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+
 import emptyEventsUrl from "../../../assets/img/empty-events.svg";
 import { useCurrentUser } from "../../auth/hooks/useCurrentUser";
 import { EventCard } from "../components/EventCard";
@@ -11,8 +13,13 @@ export function MyEventsPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <h1 className={styles.title}>Bonjour, {user?.firstName}</h1>
-        <p className={styles.subtitle}>Voici les échanges de cadeaux que vous organisez.</p>
+        <div className={styles.headerText}>
+          <h1 className={styles.title}>Bonjour, {user?.firstName}</h1>
+          <p className={styles.subtitle}>Voici les échanges de cadeaux que vous organisez.</p>
+        </div>
+        <Link to="/events/new" className={styles.newButton}>
+          + Nouvel événement
+        </Link>
       </header>
 
       {isPending && <p className={styles.status}>Chargement de vos événements…</p>}
