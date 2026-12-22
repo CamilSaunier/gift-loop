@@ -19,6 +19,16 @@ export function formatBudget(cents: number): string {
   return euroFormatter.format(cents / 100);
 }
 
+/** "2026-12-24T00:00:00.000Z" → "2026-12-24", the format of <input type="date"> */
+export function toDateInputValue(isoDate: string): string {
+  return isoDate.slice(0, 10);
+}
+
+/** 2999 → "29.99", 3000 → "30" */
+export function centsToEuros(cents: number): string {
+  return String(cents / 100);
+}
+
 /**
  * "29.99" → 2999. Rounded because 29.99 * 100 = 2998.9999999999995 in JavaScript.
  */

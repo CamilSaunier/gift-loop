@@ -1,15 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { ApiError } from "../../../lib/api-client";
 import { createEvent } from "../events.api";
+import { toEventFormError } from "./event-form-error";
 import { myEventsKey } from "./useMyEvents";
-
-function toErrorMessage(error: unknown): string {
-  if (error instanceof ApiError && error.status === 400) {
-    return "Certains champs sont invalides.";
-  }
-  return "Une erreur est survenue, réessayez plus tard.";
-}
 
 export function useCreateEvent() {
   const queryClient = useQueryClient();
@@ -23,6 +16,6 @@ export function useCreateEvent() {
   return {
     submit: mutation.mutate,
     isPending: mutation.isPending,
-    errorMessage: mutation.error ? toErrorMessage(mutation.error) : null,
+    errorMessage: mutation.error ? toEventFormError(mutation.error) : null,
   };
 }

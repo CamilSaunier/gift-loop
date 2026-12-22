@@ -38,7 +38,16 @@ export function EventDetailPage() {
 
       {event && (
         <article className={styles.card}>
-          <h1 className={styles.title}>{event.name}</h1>
+          <div className={styles.cardHeader}>
+            <h1 className={styles.title}>{event.name}</h1>
+            <Link
+              to="/events/$eventId/edit"
+              params={{ eventId }}
+              className={styles.secondaryButton}
+            >
+              Modifier
+            </Link>
+          </div>
 
           {event.description && <p className={styles.description}>{event.description}</p>}
 

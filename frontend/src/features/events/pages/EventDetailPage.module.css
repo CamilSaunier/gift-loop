@@ -37,7 +37,34 @@
   box-shadow: var(--shadow-card);
 }
 
+.cardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color var(--transition-fast);
+}
+
+.secondaryButton:hover {
+  border-color: var(--color-primary);
+  color: var(--color-text);
+}
+
 .title {
+  overflow-wrap: anywhere;
   font-size: var(--font-size-2xl);
   font-weight: 700;
   letter-spacing: -0.02em;
