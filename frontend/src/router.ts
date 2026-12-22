@@ -11,6 +11,7 @@ import { currentUserQueryOptions } from "./features/auth/hooks/useCurrentUser";
 import { LoginPage } from "./features/auth/pages/LoginPage";
 import { RegisterPage } from "./features/auth/pages/RegisterPage";
 import { CreateEventPage } from "./features/events/pages/CreateEventPage";
+import { EventDetailPage } from "./features/events/pages/EventDetailPage";
 import { MyEventsPage } from "./features/events/pages/MyEventsPage";
 import { AppLayout } from "./layouts/AppLayout";
 import { queryClient } from "./lib/query-client";
@@ -72,9 +73,15 @@ const createEventRoute = createRoute({
   component: CreateEventPage,
 });
 
+const eventDetailRoute = createRoute({
+  getParentRoute: () => authLayout,
+  path: "/events/$eventId",
+  component: EventDetailPage,
+});
+
 const routeTree = rootRoute.addChildren([
   guestLayout.addChildren([loginRoute, registerRoute]),
-  authLayout.addChildren([homeRoute, createEventRoute]),
+  authLayout.addChildren([homeRoute, createEventRoute, eventDetailRoute]),
 ]);
 
 export const router = createRouter({
