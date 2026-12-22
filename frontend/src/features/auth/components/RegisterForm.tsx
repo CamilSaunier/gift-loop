@@ -3,7 +3,7 @@ import { useState, type SubmitEvent } from "react";
 import { PasswordInput } from "../../../components/PasswordInput";
 import type { RegisterData } from "../auth.types";
 import { useRegister } from "../hooks/useRegister";
-import styles from "./AuthForm.module.css";
+import styles from "../../../components/Form.module.css";
 
 interface RegisterFormProps {
   onSuccess: () => void;

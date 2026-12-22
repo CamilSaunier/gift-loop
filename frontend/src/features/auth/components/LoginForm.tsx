@@ -2,7 +2,7 @@ import { useState, type SubmitEvent } from "react";
 
 import { PasswordInput } from "../../../components/PasswordInput";
 import { useLogin } from "../hooks/useLogin";
-import styles from "./AuthForm.module.css";
+import styles from "../../../components/Form.module.css";
 
 interface LoginFormProps {
   onSuccess: () => void;
