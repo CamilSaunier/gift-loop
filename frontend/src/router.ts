@@ -10,9 +10,9 @@ import {
 import { currentUserQueryOptions } from "./features/auth/hooks/useCurrentUser";
 import { LoginPage } from "./features/auth/pages/LoginPage";
 import { RegisterPage } from "./features/auth/pages/RegisterPage";
+import { MyEventsPage } from "./features/events/pages/MyEventsPage";
 import { AppLayout } from "./layouts/AppLayout";
 import { queryClient } from "./lib/query-client";
-import { HomePage } from "./pages/HomePage";
 
 interface RouterContext {
   queryClient: QueryClient;
@@ -62,7 +62,7 @@ const registerRoute = createRoute({
 const homeRoute = createRoute({
   getParentRoute: () => authLayout,
   path: "/",
-  component: HomePage,
+  component: MyEventsPage,
 });
 
 const routeTree = rootRoute.addChildren([
