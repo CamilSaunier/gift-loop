@@ -3,6 +3,7 @@ import { getRouteApi, Link } from "@tanstack/react-router";
 import notFoundUrl from "../../../assets/img/not-found.svg";
 import { ApiError } from "../../../lib/api-client";
 import { formatBudget, formatEventDate } from "../format";
+import { useDeleteEvent } from "../hooks/useDeleteEvent";
 import { useEvent } from "../hooks/useEvent";
 import styles from "./EventDetailPage.module.css";
 
@@ -12,7 +13,15 @@ export function EventDetailPage() {
   const { eventId } = routeApi.useParams();
   const { data: event, isPending, error } = useEvent(eventId);
 
+  const deleteEvent = useDeleteEvent(eventId);
+
   const isNotFound = error instanceof ApiError && error.status === 404;
+
+  function handleDelete() {
+    if (window.confirm("Supprimer cet événement ? Cette action est définitive.")) {
+      deleteEvent.submit();
+    }
+  }
 
   return (
     <div className={styles.page}>
@@ -61,6 +70,22 @@ export function EventDetailPage() {
               <dd>{event.budgetCents !== null ? formatBudget(event.budgetCents) : "Libre"}</dd>
             </div>
           </dl>
+
+          <footer className={styles.cardFooter}>
+            {deleteEvent.isError && (
+              <p className={styles.error} role="alert">
+                La suppression a échoué. Réessayez plus tard.
+              </p>
+            )}
+            <button
+              type="button"
+              className={styles.dangerButton}
+              disabled={deleteEvent.isPending}
+              onClick={handleDelete}
+            >
+              {deleteEvent.isPending ? "Suppression…" : "Supprimer l'événement"}
+            </button>
+          </footer>
         </article>
       )}
     </div>
